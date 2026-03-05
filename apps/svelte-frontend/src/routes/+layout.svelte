@@ -1,3 +1,7 @@
+<script lang="ts">
+import "../app.css";
+</script>
+
 <div class="navbar bg-base-300 shadow-lg">
   <div class="flex-1">
     <a class="btn btn-ghost text-xl">Radio-Médiathèque</a>
@@ -17,7 +21,7 @@
   </aside>
 
   <main class="flex-1 overflow-y-auto p-6 bg-base-100">
-    <slot /> </main>
+    <slot></slot> </main>
 </div>
 
 <div class="fixed bottom-0 w-full bg-neutral text-neutral-content p-4 flex justify-between items-center">
