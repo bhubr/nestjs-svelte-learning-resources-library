@@ -4,7 +4,7 @@
 
 <h1>Library</h1>
 <ul>
-	{#each data.books as book}
+	{#each data.medias as book}
 		<li>{book.title}</li>
 	{/each}
 </ul>
