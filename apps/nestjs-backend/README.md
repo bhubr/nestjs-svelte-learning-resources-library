@@ -26,6 +26,7 @@
 Temporary dev setup (until we use compose).
 
 - Launch dockerized pg: `docker run --name rf-db -e POSTGRES_PASSWORD=pass -p 5432:5432 -d postgres`
+- Connect to pg: `docker exec -it rf-db psql -U postgres`
 
 ## Description
 
