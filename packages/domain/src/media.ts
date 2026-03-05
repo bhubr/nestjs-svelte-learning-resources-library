@@ -23,8 +23,8 @@ export interface Podcast extends BaseMedia {
 export interface Book extends BaseMedia {
   type: 'BOOK';
   author: string;
-  isbn10: string;
-  isbn13: string;
+  isbn10?: string;
+  isbn13?: string;
   pageCount: number;
 }
 
