@@ -64,7 +64,12 @@ export class LibraryService implements OnModuleInit {
         pageCount: 1169,
         thumbnailUrl:
           'https://hb.imgix.net/ec0a7e01950b89ff4f81d8fa86d4bb25305d3ca3.png?auto=compress,format&dpr=2&fit=clip&h=218&w=150&s=0ca2e3693f6eca85bbfb255c7b006a8b',
-        files: [],
+        files: [
+          {
+            mimeType: 'application/pdf',
+            path: 'javacookbookfifthedition_preview.pdf',
+          },
+        ],
       } as BookEntity),
 
       this.mediaRepository.create({
