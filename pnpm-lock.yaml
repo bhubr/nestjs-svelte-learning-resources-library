@@ -10,6 +10,9 @@ importers:
 
   apps/nestjs-backend:
     dependencies:
+      '@nestjs-svelte-learning-resources-library/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@nestjs/common':
         specifier: ^11.0.1
         version: 11.1.15(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -146,6 +149,8 @@ importers:
       vitest:
         specifier: ^0.25.3
         version: 0.25.8(terser@5.46.0)
+
+  packages/domain: {}
 
 packages:
 
