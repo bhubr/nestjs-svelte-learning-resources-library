@@ -10,6 +10,9 @@ export class MediaEntity {
   title: string;
 
   @Column()
+  slug: string;
+
+  @Column()
   description: string;
 
   @Column({ nullable: true })

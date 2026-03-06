@@ -33,6 +33,7 @@ export class LibraryService implements OnModuleInit {
       this.mediaRepository.create({
         id: 'V1StGXR8_Z5jd',
         title: 'Effective TypeScript',
+        slug: 'effective-typescript',
         description: 'lorem ipsum',
         type: 'BookEntity',
         author: 'Dan VanderKam',
@@ -44,6 +45,7 @@ export class LibraryService implements OnModuleInit {
       this.mediaRepository.create({
         id: 'V1StGXR8_Z5je',
         title: 'TypeScript Quickly',
+        slug: 'typescript-quickly',
         description: 'lorem ipsum',
         type: 'BookEntity',
         author: 'Yakov Fain and Anton Moiseev',
@@ -57,6 +59,7 @@ export class LibraryService implements OnModuleInit {
       this.mediaRepository.create({
         id: 'V1StGXR8_Z5jf',
         title: 'Java Cookbook 5th Ed.',
+        slug: 'java-cookbook-5th-edition',
         description: 'lorem ipsum',
         type: 'BookEntity',
         author: 'Ian F. Darwin',
@@ -97,11 +100,20 @@ export class LibraryService implements OnModuleInit {
     return entities.map((entity) => this.mapToDomain(entity));
   }
 
+  async getMediaBySlug(slug: string): Promise<Media> {
+    const entity = await this.mediaRepository.findOne({ where: { slug } });
+    if (!entity) {
+      throw new Error(`Media with slug "${slug}" not found`);
+    }
+    return this.mapToDomain(entity);
+  }
+
   private mapToDomain(entity: MediaEntity): Media {
     // On extrait les champs communs
     const base = {
       id: entity.id,
       title: entity.title,
+      slug: entity.slug,
       description: entity.description,
       thumbnailUrl: entity.thumbnailUrl ?? '',
     };
