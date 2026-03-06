@@ -3,7 +3,9 @@
 
 	interface Media {
 		id: string;
+		slug: string;
 		thumbnailUrl: string;
+		type: string;
 		title: string;
 	}
 	export let media: Media;
@@ -13,9 +15,17 @@
 	function readBook() {
 		// console.log(`http://localhost:3000/${media.files[0]?.path}`);
 		dispatch('readPdf', {
-      title: media.title,
+			title: media.title,
 			pdfUrl: `http://localhost:3000/${media.files[0]?.path}`
 		});
+	}
+
+	function readVideo() {
+		// not implemented yet
+	}
+
+	function readPodcast() {
+		// not implemented yet
 	}
 </script>
 
@@ -34,5 +44,15 @@
 		</div>
 	</div>
 
-	<button on:click={readBook} class="btn btn-primary"> Lire le livre </button>
+	<a href={`/library/${media.slug}`} class="btn btn-primary m-4"> Consulter </a>
+	<!-- 
+	{#if media.type === 'BOOK'}
+		<button on:click={readBook} class="btn btn-primary"> Lire le livre </button>
+	{:else if media.type === 'VIDEO_COURSE'}
+		<button class="btn btn-secondary" on:click={readVideo}> Regarder le cours </button>
+	{:else if media.type === 'PODCAST'}
+		<button class="btn btn-accent" on:click={readPodcast}> Écouter l'épisode </button>
+	{:else}
+		<button class="btn btn-ghost" disabled> Format inconnu </button>
+	{/if} -->
 </div>
