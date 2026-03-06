@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { nanoid } from 'nanoid';
 import {
   Media,
   MediaFile,
@@ -9,6 +10,9 @@ import { MediaEntity } from './media.entity';
 import { BookEntity } from './book.entity';
 import { VideoCourseEntity } from './video-course.entity';
 import { PodcastEntity } from './podcast.entity';
+
+import { books } from '../seed/books';
+import { packtCourses } from '../seed/courses-packt';
 
 @Injectable()
 export class LibraryService implements OnModuleInit {
@@ -27,64 +31,17 @@ export class LibraryService implements OnModuleInit {
   private async seed() {
     console.log('🌱 Seeding database...');
 
-    const initialData = [
-      // Utilise directement tes classes d'entités pour que TypeORM
-      // sache quel ChildEntity instancier
-      this.mediaRepository.create({
-        id: 'V1StGXR8_Z5jd',
-        title: 'Effective TypeScript',
-        description: 'lorem ipsum',
-        type: 'BookEntity',
-        author: 'Dan VanderKam',
-        pageCount: 401,
-        thumbnailUrl: 'https://effectivetypescript.com/images/cover-2e.jpg',
-        files: [],
-      } as BookEntity),
-
-      this.mediaRepository.create({
-        id: 'V1StGXR8_Z5je',
-        title: 'TypeScript Quickly',
-        description: 'lorem ipsum',
-        type: 'BookEntity',
-        author: 'Yakov Fain and Anton Moiseev',
-        isbn13: '978-1617295942',
-        pageCount: 488,
-        thumbnailUrl:
-          'https://images.manning.com/264/352/resize/book/4/04b9267-ee57-4e89-868d-2597fd20d08d/Fain-TSQuickly-HI.png',
-        files: [],
-      } as BookEntity),
-
-      this.mediaRepository.create({
-        id: 'V1StGXR8_Z5jf',
-        title: 'Java Cookbook 5th Ed.',
-        description: 'lorem ipsum',
-        type: 'BookEntity',
-        author: 'Ian F. Darwin',
-        isbn13: '978-1098169930',
-        pageCount: 1169,
-        thumbnailUrl:
-          'https://hb.imgix.net/ec0a7e01950b89ff4f81d8fa86d4bb25305d3ca3.png?auto=compress,format&dpr=2&fit=clip&h=218&w=150&s=0ca2e3693f6eca85bbfb255c7b006a8b',
-        files: [
-          {
-            mimeType: 'application/pdf',
-            path: 'javacookbookfifthedition_preview.pdf',
-          },
-        ],
-      } as BookEntity),
-
-      this.mediaRepository.create({
-        id: 'V1StGXR8_Z5jg',
-        title: 'Unit Testing with Jest',
-        description: 'lorem ipsum',
-        type: 'VideoCourseEntity',
-        author: 'Alex Dan',
-        duration: 690,
-        thumbnailUrl:
-          'https://img-c.udemycdn.com/course/240x135/3564139_5c5d_7.jpg',
-      } as VideoCourseEntity),
-
-      // ... ajoute les autres ici
+    const combinedItems = [
+      ...books.map((b) => ({ ...b, type: 'BookEntity' })),
+      ...packtCourses.map((c) => ({ ...c, type: 'VideoCourseEntity' })),
     ];
+
+    const initialData = combinedItems.map((item) =>
+      this.mediaRepository.create({
+        id: nanoid(10),
+        ...item,
+      }),
+    );
 
     await this.mediaRepository.save(initialData);
     console.log('✅ Seeding complete.');
