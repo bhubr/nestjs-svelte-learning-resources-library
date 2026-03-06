@@ -32,13 +32,34 @@
 </div>
 
 {#if $playerStore.isOpen}
-	<div class="fixed bottom-4 right-4 z-50 w-80 transition-all duration-300">
-		<div class="rounded-xl border border-slate-200 bg-white p-2 shadow-2xl">
-			<div class="mb-2 flex items-center justify-between px-2">
-				<span class="truncate text-xs font-bold">{$playerStore.title}</span>
-				<button on:click={() => ($playerStore.isOpen = false)} class="text-slate-400">×</button>
+	<div
+		class="z-50 transition-all duration-500
+    {$playerStore.isMaximized
+			? 'fixed inset-0 bg-black'
+			: 'fixed bottom-4 right-4 w-80 shadow-2xl'}"
+	>
+		<div
+			class="flex h-full flex-col {$playerStore.isMaximized
+				? ''
+				: 'rounded-xl border bg-white p-2'}"
+		>
+			{#if !$playerStore.isMaximized}
+				<div class="flex justify-between p-2">
+					<span class="truncate text-xs font-bold">{$playerStore.title}</span>
+					<button on:click={() => ($playerStore.isMaximized = true)}>↗️</button>
+				</div>
+			{:else}
+				<button
+					class="absolute right-4 bottom-4 z-[60] rounded-full bg-white/20 p-2 text-white hover:bg-white/40"
+					on:click={() => ($playerStore.isMaximized = false)}
+				>
+					↙️ Réduire
+				</button>
+			{/if}
+
+			<div class="flex flex-grow items-center justify-center">
+				<Player />
 			</div>
-			<Player />
 		</div>
 	</div>
 {/if}

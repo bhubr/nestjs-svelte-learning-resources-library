@@ -1,9 +1,24 @@
 <script>
+	import { onMount } from 'svelte';
+	import { playerStore } from '$lib/playerStore';
 	import ChapterList from '$lib/components/ChapterList.svelte';
 	import PDFViewer from '$lib/components/PDFViewer.svelte';
 
 	export let data; // Données récupérées par ton +page.ts (via ton API NestJS)
 	const { media } = data;
+
+	onMount(() => {
+		if (data.media.type === 'VIDEO_COURSE') {
+			playerStore.update((s) => ({
+				...s,
+				// url: media.url,
+				url: `http://localhost:3000/${media.chapters[0]?.subchapters[0]?.videoPath}`,
+				title: media.title,
+				isOpen: true,
+				isMaximized: true
+			}));
+		}
+	});
 </script>
 
 <div class="container mx-auto p-6">

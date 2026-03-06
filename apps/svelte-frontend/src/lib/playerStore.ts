@@ -6,12 +6,15 @@ export interface PlayerState {
   title: string;
   isOpen: boolean;
   currentTime: number;
+  isMaximized: boolean;
 }
 
 export const playerStore = writable<PlayerState>({
-  url: 'https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-720p.mp4', // URL de test
+  url: ' ',
+  // url: 'https://cdn.plyr.io/static/demo/View_From_A_Blue_Moon_Trailer-720p.mp4',
   type: 'video',
   title: 'Vidéo de test',
   isOpen: true,
-  currentTime: 0
+  currentTime: 0,
+  isMaximized: false
 });

@@ -11,7 +11,7 @@
 		const { default: Plyr } = await import('plyr');
 
 		player = new Plyr(videoElement, {
-			controls: ['play', 'progress', 'current-time', 'mute', 'volume', 'fullscreen'],
+			controls: ['play', 'progress', 'current-time', 'mute', 'volume'],
 			seekTime: 15
 		});
 
