@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
   {
@@ -23,4 +23,12 @@ export default defineConfig([
   tseslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   eslintPluginPrettierRecommended,
+  globalIgnores([
+    'tools/scrapers',
+    'dist',
+    'node_modules',
+    '.env',
+    '.env.*',
+    '!.env.example',
+  ]),
 ]);
