@@ -20,7 +20,7 @@
 
 			<aside class="rounded-xl border border-slate-200 bg-slate-50 p-4">
 				<h2 class="mb-4 text-lg font-bold">Chapitres</h2>
-				<!-- <ChapterList chapters={media.chapters} /> -->
+				<ChapterList chapters={media.chapters} />
 			</aside>
 		</div>
 	{/if}
