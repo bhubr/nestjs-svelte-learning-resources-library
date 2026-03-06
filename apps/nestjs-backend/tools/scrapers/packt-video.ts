@@ -14,6 +14,7 @@ import {
   access,
   constants,
   mkdir,
+  readdir,
   readFile,
   writeFile,
 } from 'node:fs/promises';
@@ -29,6 +30,9 @@ interface CourseDescriptor {
 
 interface CourseInfoAndTOC {
   title: string;
+  duration: number;
+  author: string;
+  longTitle: string;
   longDescription: string;
   chapters: Chapter[];
 }
@@ -44,6 +48,16 @@ interface TopLevelChapter {
 }
 
 type Chapter = TopLevelChapter | SubChapter;
+
+interface CombinedCourseInfo {
+  title: string;
+  // the longDescription will go there
+  description: string;
+  author: string;
+  thumbnailUrl: string;
+  duration: number;
+  chapters: Chapter[];
+}
 
 async function fetchHTML(url: string): Promise<string> {
   const response = await axios.get(url);
@@ -64,10 +78,16 @@ async function writePrettyJSON(filePath: string, data: any): Promise<void> {
   await writeFile(filePath, jsonString, 'utf-8');
 }
 
+async function readJSON(filePath: string): Promise<any> {
+  const content = await readFile(filePath, 'utf-8');
+  return JSON.parse(content);
+}
+
 /**
  * Should create `cache` dir under this dir, and save the HTML content of the given URL in a file named with the hash of the URL. If the file already exists, it should return its content instead of fetching it again.
+ * returns a tuple [fromCache, htmlContent]
  */
-async function fetchCachedHTML(url: string): Promise<string> {
+async function fetchCachedHTML(url: string): Promise<[boolean, string]> {
   const cacheDir = join(__dirname, 'cache');
   await mkdir(cacheDir, { recursive: true });
 
@@ -75,12 +95,26 @@ async function fetchCachedHTML(url: string): Promise<string> {
   const cacheFilePath = join(cacheDir, `${hash}.html`);
 
   if (await fileExistsAsync(cacheFilePath)) {
-    return await readFile(cacheFilePath, 'utf-8');
+    return [true, await readFile(cacheFilePath, 'utf-8')];
   }
 
   const html = await fetchHTML(url);
   await writeFile(cacheFilePath, html, 'utf-8');
-  return html;
+  return [false, html];
+}
+
+function packtDurationToMinutes(duration: string): number {
+  const regex = /(?:(\d+)hrs)?\s*(?:(\d+)mins)?/;
+  const match = duration.match(regex);
+
+  if (!match) {
+    return 0;
+  }
+
+  const hours = match[1] ? parseInt(match[1], 10) : 0;
+  const minutes = match[2] ? parseInt(match[2], 10) : 0;
+
+  return hours * 60 + minutes;
 }
 
 /**
@@ -93,7 +127,7 @@ async function searchVideoCourses(
   // Fetch the search results page and parse it to extract course descriptors
   // Implementation for fetching and parsing the search results page goes here
 
-  const response = await fetchCachedHTML(searchUrl);
+  const [_, response] = await fetchCachedHTML(searchUrl);
   const $ = cheerio.load(response);
 
   // get items as regular array so as to remove ESLint warning about cheerio's .each method
@@ -143,25 +177,35 @@ async function searchVideoCourses(
  */
 async function crawlVideoCourse(
   descriptor: CourseDescriptor,
-): Promise<CourseInfoAndTOC> {
+): Promise<[boolean, CourseInfoAndTOC]> {
   // Fetch the course page and parse it to extract the ToC
   // Implementation for fetching and parsing the course page goes here
 
-  const response = await fetchCachedHTML(descriptor.url);
+  const [fromCache, response] = await fetchCachedHTML(descriptor.url);
   const $ = cheerio.load(response);
 
-  const title = $('h1.product-title').text().trim();
+  const longTitle = $('h1.product-title').text().trim();
   const longDescription =
     $('section.product-book-content-details').html()?.trim() ?? '';
 
-  console.log($('#tocBlock > .packt-accordion > *').toArray().slice(1).length);
+  // it is the SECOND div.product-meta.product-details-information>device-fc-black-2 that contains the duration, not the first one, which contains the publication date. So we need to get all div.product-meta.product-details-information and take the second one.
+  const durationText = $(
+    $('div.product-details-information > span.device-fc-black-2')[1],
+  )
+    .text()
+    .trim();
+  const duration = packtDurationToMinutes(durationText);
+
+  const author = $('div.authors > span').toArray().map(el => {
+    return $(el).text().trim();
+  }).join(', ');
+
   const chapters: Chapter[] = $('#tocBlock > .packt-accordion > *')
     .toArray()
     .slice(1)
     .reduce((carry: Chapter[], element) => {
       const isHeader = $(element).hasClass('packt-accordion-header');
       if (isHeader) {
-        console.log($(element).html());
         const c = {
           // title is under .packt-accordion-header's first span
           title: $(element).find('span').first().text().trim(),
@@ -193,18 +237,20 @@ async function crawlVideoCourse(
       return carry;
     }, [] as Chapter[]);
 
-  return {
-    title,
-    longDescription,
-    chapters,
-  };
+  return [
+    fromCache,
+    {
+      title: descriptor.title,
+      longTitle,
+      author,
+      longDescription,
+      duration,
+      chapters,
+    },
+  ];
 }
 
-async function main() {
-  const searchTerm = process.argv[2];
-  if (!searchTerm) {
-    throw new Error('Please provide a search term as an argument');
-  }
+async function crawl(searchTerm: string) {
   const courses = await searchVideoCourses(searchTerm);
 
   // write under `packt-courses/${searchTerm}/courses.json` the result as JSON
@@ -217,7 +263,7 @@ async function main() {
   );
 
   for (const course of courses) {
-    const infoToC = await crawlVideoCourse(course);
+    const [fromCache, infoToC] = await crawlVideoCourse(course);
     console.log(`Fetched ToC for course: ${course.title}`);
 
     await writePrettyJSON(
@@ -226,9 +272,93 @@ async function main() {
     );
 
     // wait 1 second between each crawl to avoid overwhelming the server
-    console.log('Waiting 1 second before crawling the next course...');
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    // only if we didn't get the content from cache,
+    // otherwise we can proceed immediately to the next crawl
+    if (!fromCache) {
+      console.log('Waiting 1 second before crawling the next course...');
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
   }
+}
+
+//  this will combine the data obtained by crawling a search term into a single
+// JSON file containing an array of courses with their info and ToC.
+// It will read all the individual course JSON files under
+// `packt-courses/${searchTerm}/` and combine them into a single
+// `packt-courses/${searchTerm}/combined.json` file.
+async function aggregate(searchTerm: string) {
+  const dirPath = join(__dirname, `packt-courses/${searchTerm}`);
+  // it should throw if the directory doesn't exist
+  try {
+    await access(dirPath, constants.F_OK);
+  } catch (err) {
+    throw new Error(
+      `Directory ${dirPath} does not exist. Please run the crawl action first.`,
+    );
+  }
+
+  // FIRST read the courses.json file
+  const coursesFilePath = join(dirPath, 'courses.json');
+  const parsedCoursesContent = await readFile(coursesFilePath, 'utf-8');
+  const courseDescriptors: CourseDescriptor[] =
+    JSON.parse(parsedCoursesContent);
+
+  // Find course files
+  const files = await readdir(dirPath);
+  const courseFiles = files.filter(
+    (file) =>
+      file.endsWith('.json') &&
+      file !== 'courses.json' &&
+      file !== 'combined.json',
+  );
+
+  const combinedCourseInfos: CombinedCourseInfo[] = [];
+
+  for (const courseDescriptor of courseDescriptors) {
+    // Process each course descriptor
+    const { title, thumbnailUrl, url } = courseDescriptor;
+    console.log(`Processing course: ${title}`);
+
+    // we wanna find the course whose names begins with title
+    const courseFile = courseFiles.find((file) => file.startsWith(title));
+    if (!courseFile) {
+      console.log(`not found: ${title}`);
+      continue;
+    }
+
+    const courseFilePath = join(dirPath, courseFile);
+    const courseInfoAndToC = await readJSON(courseFilePath);
+
+    const combinedCourseInfo: CombinedCourseInfo = {
+      title,
+      description: courseInfoAndToC.longDescription,
+      thumbnailUrl,
+      author: courseInfoAndToC.author,
+      duration: 0, // TODO: extract duration from the course page
+      chapters: courseInfoAndToC.chapters,
+    };
+
+    console.log(`Combined course info for ${title}`);
+
+    combinedCourseInfos.push(combinedCourseInfo);
+  }
+
+  // write the combined course infos to combined.json
+  const combinedFilePath = join(dirPath, 'combined.json');
+  await writePrettyJSON(combinedFilePath, combinedCourseInfos);
+  console.log(`Combined course info written to ${combinedFilePath}`);
+}
+
+async function main() {
+  // exit if less than 3 arguments are provided (the first two are node and the script path
+  // and the third is the search term)
+  if (process.argv.length < 3) {
+    throw new Error('Please provide a search term as argument');
+  }
+  const searchTerm = process.argv[2];
+
+  await crawl(searchTerm);
+  await aggregate(searchTerm);
 }
 
 main().catch((err) => {
