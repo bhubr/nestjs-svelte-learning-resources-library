@@ -13,6 +13,7 @@ export class AuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
+    console.log(request.cookies);
     const token = this.extractTokenFromHeader(request);
     if (!token) {
       throw new UnauthorizedException();
