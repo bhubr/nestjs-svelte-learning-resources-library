@@ -28,6 +28,15 @@ Temporary dev setup (until we use compose).
 - Launch dockerized pg: `docker run --name rf-db -e POSTGRES_PASSWORD=pass -p 5432:5432 -d postgres`
 - Connect to pg: `docker exec -it rf-db psql -U postgres`
 
+## Test requests
+
+> At some point, we'll add some integration testing for auth endpoints!
+
+```
+curl -X POST -H 'Content-Type: application/json' -d '{"email":"someuser.123@local.net","password":"Abcd1234$"}' http://localhost:3000/api/auth/signup
+curl -X POST -H 'Content-Type: application/json' -d '{"email":"someuser.123@local.net","password":"Abcd1234$"}' http://localhost:3000/api/auth/signin
+```
+
 ## Description
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.

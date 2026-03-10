@@ -2,6 +2,7 @@ import argon2 from 'argon2';
 import * as jose from 'jose';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
+import { User } from 'src/users/user.entity';
 
 @Injectable()
 export class AuthService {
@@ -28,5 +29,20 @@ export class AuthService {
       .sign(secret);
 
     return jwt;
+  }
+
+  /**
+   * Only select users will have `admin` role, others will have `user` role.
+   */
+  async signUp(email: string, pass: string, role = 'user'): Promise<User> {
+    const hashedPassword = await argon2.hash(pass);
+    try {
+      return this.usersService.createUser(email, hashedPassword, role);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('duplicate key value')) {
+        throw new UnauthorizedException('Email already in use');
+      }
+      throw err;
+    }
   }
 }

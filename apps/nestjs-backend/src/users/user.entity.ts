@@ -1,7 +1,6 @@
-import { Entity, Column, PrimaryColumn, TableInheritance } from 'typeorm';
+import { Entity, Column, PrimaryColumn } from 'typeorm';
 
 @Entity()
-@TableInheritance({ column: { type: 'varchar', name: 'type' } })
 export class User {
   @PrimaryColumn()
   id: string;
@@ -9,7 +8,7 @@ export class User {
   @Column()
   role: string;
 
-  @Column()
+  @Column({ unique: true })
   email: string;
 
   @Column()
