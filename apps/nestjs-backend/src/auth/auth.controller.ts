@@ -1,5 +1,6 @@
-import { Controller, Body, Post } from '@nestjs/common';
+import { Controller, Body, Get, Post, Request, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { AuthGuard } from './auth.guard';
 import type { SignInDto, SignUpDto } from './dtos';
 
 @Controller('api/auth')
@@ -19,5 +20,11 @@ export class AuthController {
     const user = await this.authService.signUp(email, password, role);
     // TODO: Return the created user's ID
     return { id: user.id };
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('me')
+  getProfile(@Request() req) {
+    return req.user;
   }
 }

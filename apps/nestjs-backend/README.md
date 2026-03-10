@@ -35,6 +35,7 @@ Temporary dev setup (until we use compose).
 ```
 curl -X POST -H 'Content-Type: application/json' -d '{"email":"someuser.123@local.net","password":"Abcd1234$"}' http://localhost:3000/api/auth/signup
 curl -X POST -H 'Content-Type: application/json' -d '{"email":"someuser.123@local.net","password":"Abcd1234$"}' http://localhost:3000/api/auth/signin
+curl -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IngxbXYwQ3RwZGwiLCJyb2xlIjoidXNlciIsImVtYWlsIjoic29tZXVzZXIuMTI0QGxvY2FsLm5ldCIsIm5hbWUiOm51bGwsImF2YXRhclVybCI6bnVsbCwiY3JlYXRlZEF0IjoiMjAyNi0wMy0xMFQxMjowNjozMy4wMDVaIiwidXBkYXRlZEF0IjoiMjAyNi0wMy0xMFQxMjowNjozMy4wMDVaIiwiaWF0IjoxNzczMTQ4MDAxLCJleHAiOjE3ODAzNDgwMDF9.GW8SSrM7PPND34SmBeET1qjRODONJ-vdO9Ky3jMC5wA' http://localhost:3000/api/auth/me
 ```
 
 ## Description
